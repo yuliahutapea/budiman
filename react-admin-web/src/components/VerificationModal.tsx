@@ -11,7 +11,7 @@ import {
   Chip,
 } from "@heroui/react";
 import { AxiosClient } from "../api/AxiosClient";
-import { UserUtility } from "../utils";
+import { base_url, UserUtility } from "../utils";
 import {
   CheckCircle,
   FileText,
@@ -62,17 +62,18 @@ export function Verification(props: VerificationProps) {
       if (!props.isOpen || !props.user?.application?.id_user_applicant) return;
 
       try {
-        const res = await AxiosClient.userGetUserApplicantsList({
-          headers: { authorization: UserUtility.getAuthHeader() },
+        const res = await AxiosClient.adminGetApplicantById({
+          path: {
+            id: props.user.application.id_user_applicant,
+          },
+          headers: {
+            authorization: UserUtility.getAuthHeader(),
+          },
         });
 
         const applicantsList = res || [];
-        const found = applicantsList.find(
-          (a: UserApplicant) =>
-            a.id === props.user?.application?.id_user_applicant
-        );
 
-        setFetchedApplicant(found || null);
+        setFetchedApplicant(applicantsList || null);
       } catch (err) {
         console.error("Failed to fetch applicant", err);
       }
@@ -108,7 +109,7 @@ export function Verification(props: VerificationProps) {
         "Denying application:",
         props.applicationId,
         "with notes:",
-        notes
+        notes,
       );
       await AxiosClient.adminVerifyApplicationById({
         headers: { authorization: UserUtility.getAuthHeader() },
@@ -197,7 +198,10 @@ export function Verification(props: VerificationProps) {
                     { label: "Rapor", key: "raport_url" },
                     { label: "Mutasi", key: "surat_pindah_url" },
                   ].map((doc) => {
-                    const url = app?.[doc.key as keyof Application] as string;
+                    const url = (
+                      base_url.replace(/\/$/, "") +
+                      app?.[doc.key as keyof Application]
+                    ).replace(/\/$/, "") as string;
                     const CardContent = (
                       <>
                         <FileText
